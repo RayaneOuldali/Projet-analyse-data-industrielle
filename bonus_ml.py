@@ -24,8 +24,8 @@ import os
 
 
 RACINE = Path(__file__).resolve().parent
-DONNEES = RACINE / "donnees/capteurs_prepares.csv"
-CLASSEUR = RACINE / "donnees/ProdConnect_2026.xlsx"
+DONNEES = RACINE / "capteurs_prepares.csv"
+CLASSEUR = RACINE / "ProdConnect_2026.xlsx"
 PROFONDEUR_MAX = 3
 NOMBRE_ARBRES = 100
 SEUIL = 0.60  # Seuil initial d'exploration, a verifier avec les metriques
@@ -137,6 +137,7 @@ for id_machine, groupe in semaine.groupby("ID_machine", sort=True):
     print(f"{id_machine:<8} " + "  ".join(scores) + f"  {alerte}")
 #########################################################################
 print(scores,"SCORE TEMP")
+
 print("Alertes le dernier jour :", int(semaine.loc[semaine["Date"] == derniere_date, "alerte_ml"].sum()), "sur", len(semaine.loc[semaine["Date"] == derniere_date]))
 print("Attention : un seuil bas peut provoquer beaucoup de fausses alertes ;")
 print("il doit etre evalue avec la precision et le rappel sur les periodes passees.")
@@ -162,8 +163,9 @@ alerte_dernier_jour = (
     semaine.sort_values("Date")
     .groupby("ID_machine")["alerte_ml"]
     .last()
-    .map({True: "OUI", False: "non"})
+    .map({1: "OUI", 0: "non"})
 )
+
 tableau["Alerte_dernier_jour"] = alerte_dernier_jour
 
 # Export
